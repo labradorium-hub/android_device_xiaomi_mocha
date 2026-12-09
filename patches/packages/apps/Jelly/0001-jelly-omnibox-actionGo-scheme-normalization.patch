@@ -1,0 +1,55 @@
+diff --git a/app/src/main/java/org/lineageos/jelly/MainActivity.java b/app/src/main/java/org/lineageos/jelly/MainActivity.java
+index 143cbb6..7c0209e 100644
+--- a/app/src/main/java/org/lineageos/jelly/MainActivity.java
++++ b/app/src/main/java/org/lineageos/jelly/MainActivity.java
+@@ -84,6 +84,7 @@ import org.lineageos.jelly.history.HistoryActivity;
+ import org.lineageos.jelly.suggestions.SuggestionsAdapter;
+ import org.lineageos.jelly.ui.SearchBarController;
+ import org.lineageos.jelly.ui.UrlBarController;
++import org.lineageos.jelly.utils.UrlUtils;
+ import org.lineageos.jelly.utils.IntentUtils;
+ import org.lineageos.jelly.utils.PrefsUtils;
+ import org.lineageos.jelly.utils.TabUtils;
+@@ -166,10 +167,16 @@ public class MainActivity extends WebViewExtActivity implements
+         AutoCompleteTextView autoCompleteTextView = findViewById(R.id.url_bar);
+         autoCompleteTextView.setAdapter(new SuggestionsAdapter(this));
+         autoCompleteTextView.setOnEditorActionListener((v, actionId, event) -> {
+-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
++            if (actionId == EditorInfo.IME_ACTION_SEARCH
++                    || actionId == EditorInfo.IME_ACTION_GO) {
+                 UiUtils.hideKeyboard(autoCompleteTextView);
+ 
+-                mWebView.loadUrl(autoCompleteTextView.getText().toString());
++                // smartUrlFilter turns "192.168.0.137:3080" into a loadable
++                // URL (guessUrl prepends the scheme); raw text with no scheme
++                // was what made the key land on a search instead of the page.
++                String input = autoCompleteTextView.getText().toString();
++                String url = UrlUtils.smartUrlFilter(input);
++                mWebView.loadUrl(url != null ? url : input);
+                 autoCompleteTextView.clearFocus();
+                 return true;
+             }
+@@ -179,7 +186,9 @@ public class MainActivity extends WebViewExtActivity implements
+             if (keyCode == KeyEvent.KEYCODE_ENTER) {
+                 UiUtils.hideKeyboard(autoCompleteTextView);
+ 
+-                mWebView.loadUrl(autoCompleteTextView.getText().toString());
++                String input = autoCompleteTextView.getText().toString();
++                String url = UrlUtils.smartUrlFilter(input);
++                mWebView.loadUrl(url != null ? url : input);
+                 autoCompleteTextView.clearFocus();
+                 return true;
+             }
+diff --git a/app/src/main/res/layout/search_bar.xml b/app/src/main/res/layout/search_bar.xml
+index e42621f..fb5a054 100644
+--- a/app/src/main/res/layout/search_bar.xml
++++ b/app/src/main/res/layout/search_bar.xml
+@@ -75,7 +75,7 @@
+                 android:dropDownAnchor="@id/cardview"
+                 android:dropDownVerticalOffset="0dp"
+                 android:fadingEdge="vertical"
+-                android:imeOptions="actionSearch"
++                android:imeOptions="actionGo"
+                 android:inputType="textUri"
+                 android:maxLines="1"
+                 android:nextFocusLeft="@id/url_bar"
