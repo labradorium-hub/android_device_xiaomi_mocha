@@ -1,0 +1,12 @@
+# Re-apply "Disable HW overlays" after every boot (XDA 4015965 p15#283 white-flash fix).
+# The dev-options toggle is runtime-only SurfaceFlinger state (binder txn 1008), so a
+# oneshot root service re-issues it once the system is up.
+service mipad_overlays /system/bin/sh -c "sleep 20; /system/bin/service call SurfaceFlinger 1008 i32 1"
+    class late_start
+    user root
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start mipad_overlays
