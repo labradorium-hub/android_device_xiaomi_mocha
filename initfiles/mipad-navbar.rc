@@ -1,0 +1,7 @@
+# Boot-persistent navbar lever (2026-12-10): PhoneWindowManager caches
+# config_showNavigationBar at system_server start, BEFORE runtime overlays
+# apply — so the RRO alone cannot bring the navbar back after a reboot (observed
+# 2026-12-10: fresh boot, RRO enabled, no NavigationBar window). init sets the
+# property before system_server reads it, which is the lever that survives.
+on init
+    setprop qemu.hw.mainkeys 0

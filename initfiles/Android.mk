@@ -152,3 +152,11 @@ LOCAL_MODULE_CLASS := ETC
 LOCAL_SRC_FILES    := mipad-overlays.rc
 LOCAL_MODULE_PATH  := $(TARGET_OUT)/etc/init
 include $(BUILD_PREBUILT)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE       := init.mipad-navbar.rc
+LOCAL_MODULE_TAGS  := optional eng
+LOCAL_MODULE_CLASS := ETC
+LOCAL_SRC_FILES    := mipad-navbar.rc
+LOCAL_MODULE_PATH  := $(TARGET_OUT)/etc/init
+include $(BUILD_PREBUILT)

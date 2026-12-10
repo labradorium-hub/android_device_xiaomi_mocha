@@ -176,6 +176,7 @@ PRODUCT_PACKAGES += \
     init.mocha.debug.rc \
     init.mocha.trace.rc \
     init.mipad-overlays.rc \
+    init.mipad-navbar.rc \
     init.t124.rc \
     init.tegra.rc \
     init.tlk.rc \
